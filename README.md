@@ -1,0 +1,275 @@
+# mimick-transform
+
+**Local-only document converter — privacy first, no uploads.**
+
+Convert files on your machine with zero network calls. Your documents never leave your computer.
+
+---
+
+## Install
+
+```bash
+# From source (recommended for development)
+git clone https://github.com/yourusername/mimick-transform
+cd mimick-transform
+pip install -e .
+
+# Or install released package (when published to PyPI)
+pipx install mimick-transform
+# or
+uv tool install mimick-transform
+```
+
+Requires **Python 3.10+**.
+
+### ⚠️ Important Dependency: LibreOffice
+
+For **Document → PDF** conversions (`.docx`, `.xlsx`, `.pptx` → `.pdf`) the program shells out to [LibreOffice](https://www.libreoffice.org/) headless mode.
+
+- Image‑only conversions (`.jpg → .png`, `.heic → .jpg`, etc.) work **without any extra install**.
+- Office → PDF **requires** LibreOffice.
+
+**Install LibreOffice**
+
+Visit https://libreoffice.org/download/ and install LibreOffice for your operating system.
+
+**Verify installation:**
+
+```bash
+soffice --version
+```
+
+**Install mimick-transform:**
+
+```bash
+pip install -e .
+# or
+pipx install mimick-transform
+# or
+uv tool install mimick-transform
+```
+
+### Quick Start
+
+```bash
+# Convert image formats
+mimick "photo.jpg" "photo.png"
+mimick "image.heic" "image.jpg" --quality 85
+
+# Convert DOCX → PDF (requires LibreOffice)
+mimick "document.docx" "document.pdf"
+
+# List all supported conversions
+mimick formats
+```
+
+---
+
+## CLI Reference
+
+### Convert a file
+
+```bash
+mimick "input.ext" "output.ext" [OPTIONS]
+```
+
+| Option | Short | Default | Description |
+|--------|-------|---------|-------------|
+| `--quality` | `-q` | `90` | Quality for lossy formats (1–100) |
+| `--optimize / --no-optimize` | | `True` | Enable format optimization |
+| `--dpi` | | — | DPI as `300` or `300x300` |
+| `--background` | `-b` | — | Flatten transparency onto hex color (e.g., `#FFFFFF`) |
+| `--keep-exif / --strip-exif` | | `True` | Preserve or strip EXIF metadata |
+
+### List supported formats
+
+```bash
+mimick formats
+```
+
+Outputs a table of all registered `(source → target)` pairs.
+
+---
+
+## Supported Formats (v0.1)
+
+### Image ↔ Image via Pillow ✅
+
+| Category | Extensions |
+|----------|------------|
+| Raster | `.jpg`, `.jpeg`, `.png`, `.webp`, `.tiff`, `.tif`, `.bmp`, `.gif` |
+| Icons | `.ico` |
+| Modern | `.heic`, `.heif`, `.avif` (require `pillow-heif` or system codecs) |
+
+### Document → PDF via LibreOffice 📄 → 📋
+
+| Category | Extensions | Dependency |
+|----------|------------|------------|
+| Word | `.docx`, `.doc`, `.docm`, `.dotx`, `.dotm`, `.odt`, `.rtf` | LibreOffice |
+| Excel | `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv` | LibreOffice |
+| PowerPoint | `.pptx`, `.ppt`, `.pptm`, `.ppsx`, `.ppsm`, `.odp` | LibreOffice |
+
+> **Requires LibreOffice installed** on your system. See "Installation" below.
+
+> **Note**: LibreOffice is an external ~1 GB installation. Image‑only conversions (above) have no external dependencies.
+
+---
+
+## Project Structure
+
+```
+mimick-transform/
+├── pyproject.toml          # Package config, dependencies, entry point
+├── README.md               # This file
+├── src/
+│   └── mimick/
+│       ├── __init__.py     # Version info
+│       ├── cli.py          # Typer CLI entry point
+│       ├── core/
+│       │   ├── __init__.py # Public API exports
+│       │   └── pipeline.py # Conversion orchestration, validation, errors
+│       └── converters/
+│           ├── __init__.py # REGISTRY — extensibility heart (READ THIS)
+│           └── images.py   # Pillow-based image converter
+└── tests/                  # (Add your tests here)
+```
+
+---
+
+## Architecture Overview
+
+### 1. Registry Pattern (`converters/__init__.py`)
+
+The **single source of truth** for format support.
+
+```python
+SUPPORTED_CONVERSIONS: dict[tuple[str, str], ConverterFn] = {}
+```
+
+- Key: `(source_ext, target_ext)` — both lowercase with dot (`.jpg`, `.png`)
+- Value: Function `convert(input_path, output_path, **options) -> None`
+
+**Adding a new format = 3 steps:**
+1. Create `converters/your_format.py` with conversion function(s)
+2. Import and register via `@register_conversion(".src", ".dst")`
+3. Done — CLI automatically picks it up
+
+### 2. Pipeline (`core/pipeline.py`)
+
+Handles the conversion lifecycle:
+1. Validate input exists, is a file
+2. Normalize extensions (lowercase)
+3. Look up converter in registry
+4. Ensure output directory exists
+5. Execute converter with error wrapping
+6. Return success or raise `ConversionError` with context
+
+### 3. CLI (`cli.py`)
+
+Thin Typer wrapper:
+- Parses args/options
+- Calls `pipeline.convert()`
+- Pretty prints success/error via Rich
+- `formats` subcommand reads registry for help
+
+---
+
+## Extending: Adding New Converters
+
+### Step 1: Create converter module
+
+`src/mimick/converters/pdf.py` (example):
+
+```python
+"""PDF Converter — PyMuPDF based."""
+from pathlib import Path
+from . import register_conversion, ConverterFn
+import fitz  # pymupdf
+
+@register_conversion(".pdf", ".png")
+def pdf_to_png(input_path: Path, output_path: Path, **options) -> None:
+    dpi = options.get("dpi", (150, 150))
+    doc = fitz.open(input_path)
+    page = doc[0]  # First page only for MVP
+    pix = page.get_pixmap(dpi=dpi[0])
+    pix.save(output_path)
+
+@register_conversion(".pdf", ".txt")
+def pdf_to_text(input_path: Path, output_path: Path, **options) -> None:
+    doc = fitz.open(input_path)
+    text = "\n".join(page.get_text() for page in doc)
+    output_path.write_text(text, encoding="utf-8")
+```
+
+### Step 2: Import in `converters/__init__.py`
+
+Add at the bottom of `src/mimick/converters/__init__.py`:
+
+```python
+# Import registers the converters via decorators
+from . import pdf  # noqa: F401
+```
+
+### Step 3: Add dependency to `pyproject.toml`
+
+```toml
+dependencies = [
+    "pillow>=10.0",
+    "typer>=0.9",
+    "pymupdf>=1.23",  # NEW
+]
+```
+
+### Step 4: Reinstall and test
+
+```bash
+pip install -e .
+mimick formats        # Should show .pdf → .png, .pdf → .txt
+mimick "doc.pdf" "doc.png"
+```
+
+---
+
+## Development
+
+```bash
+# Install dev dependencies
+pip install -e ".[dev]"
+
+# Run linting
+ruff check src/
+
+# Run tests (when you add them)
+pytest tests/
+```
+
+---
+
+## Privacy & Security
+
+- **Zero network calls** — no telemetry, no update checks, no cloud APIs
+- **Local processing only** — all conversions happen on your machine
+- **No temp file leaks** — pipeline writes directly to output; future versions will use secure temp dirs with cleanup
+- **Open source** — audit the code yourself
+
+---
+
+## Roadmap
+
+- [x] Word/Excel/PowerPoint → PDF (LibreOffice headless) — **implemented**
+- [ ] PDF merge/split/extract (PyMuPDF)
+- [ ] HTML → PDF (Playwright)
+- [ ] Batch conversion: `mimick "*.heic" "output_dir/" --format jpg`
+- [ ] Standalone Windows `.exe` via PyInstaller (GitHub Releases)
+
+---
+
+## License
+
+MIT — see `LICENSE` file.
+
+---
+
+## Why "mimick"?
+
+Because it **mimics** the behavior of online converters — but locally, privately, and under your control.
