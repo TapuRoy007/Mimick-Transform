@@ -10,7 +10,7 @@ Convert files on your machine with zero network calls. Your documents never leav
 
 ```bash
 # From source (recommended for development)
-git clone https://github.com/yourusername/mimick-transform
+git clone https://github.com/TapuRoy007/mimick-transform
 cd mimick-transform
 pip install -e .
 
