@@ -1,6 +1,6 @@
 # mimick-transform
 
-**Local-only document converter — privacy first, no uploads.**
+**This Project is still under develop and may not work at a time, it is under development.**
 
 Convert files on your machine with zero network calls. Your documents never leave your computer.
 
