@@ -14,7 +14,9 @@ Convert files on your machine with zero network calls. Your documents never leav
 
 # From anywhere with internet
 pip install mimick-transform
+
 #or
+
 pip install mimick-transform==0.1.0
 
 # Or with pipx (creates isolated environment)
