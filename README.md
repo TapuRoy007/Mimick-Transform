@@ -1,6 +1,6 @@
 # mimick-transform
 
-**Local-only document converter — privacy first, no uploads.**
+**This Project is still under development and may not work at a time, it is under development.**
 
 Convert files on your machine with zero network calls. Your documents never leave your computer.
 
@@ -12,7 +12,6 @@ Convert files on your machine with zero network calls. Your documents never leav
 
 ### Option 1: Install from PyPI (Recommended — easiest)
 
-```bash
 # From anywhere with internet
 pip install mimick-transform
 #or
@@ -188,77 +187,6 @@ Thin Typer wrapper:
 - Calls `pipeline.convert()`
 - Pretty prints success/error via Rich
 - `formats` subcommand reads registry for help
-
----
-
-## Extending: Adding New Converters
-
-### Step 1: Create converter module
-
-`src/mimick/converters/pdf.py` (example):
-
-```python
-"""PDF Converter — PyMuPDF based."""
-from pathlib import Path
-from . import register_conversion, ConverterFn
-import fitz  # pymupdf
-
-@register_conversion(".pdf", ".png")
-def pdf_to_png(input_path: Path, output_path: Path, **options) -> None:
-    dpi = options.get("dpi", (150, 150))
-    doc = fitz.open(input_path)
-    page = doc[0]  # First page only for MVP
-    pix = page.get_pixmap(dpi=dpi[0])
-    pix.save(output_path)
-
-@register_conversion(".pdf", ".txt")
-def pdf_to_text(input_path: Path, output_path: Path, **options) -> None:
-    doc = fitz.open(input_path)
-    text = "\n".join(page.get_text() for page in doc)
-    output_path.write_text(text, encoding="utf-8")
-```
-
-### Step 2: Import in `converters/__init__.py`
-
-Add at the bottom of `src/mimick/converters/__init__.py`:
-
-```python
-# Import registers the converters via decorators
-from . import pdf  # noqa: F401
-```
-
-### Step 3: Add dependency to `pyproject.toml`
-
-```toml
-dependencies = [
-    "pillow>=10.0",
-    "typer>=0.9",
-    "pymupdf>=1.23",  # NEW
-]
-```
-
-### Step 4: Reinstall and test
-
-```bash
-pip install -e .
-mimick formats        # Should show .pdf → .png, .pdf → .txt
-mimick "doc.pdf" "doc.png"
-```
-
----
-
-## Development
-
-```bash
-# Install dev dependencies
-pip install -e ".[dev]"
-
-# Run linting
-ruff check src/
-
-# Run tests (when you add them)
-pytest tests/
-```
 
 ---
 
