@@ -57,7 +57,7 @@ Visit https://libreoffice.org/download/ and install LibreOffice for your operati
 soffice --version
 ```
 
-### Quick Start
+### HOW TO USE mimick-transform
 
 ```bash
 # Convert image formats
