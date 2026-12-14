@@ -1,0 +1,7 @@
+on:
+  release:
+    types: [published]
+jobs:
+  deploy:
+    runs-on: windows-latest
+    environment: pypi
