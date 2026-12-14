@@ -57,16 +57,6 @@ Visit https://libreoffice.org/download/ and install LibreOffice for your operati
 soffice --version
 ```
 
-**Install mimick-transform:**
-
-```bash
-pip install -e .
-# or
-pipx install mimick-transform
-# or
-uv tool install mimick-transform
-```
-
 ### Quick Start
 
 ```bash
