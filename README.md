@@ -6,21 +6,38 @@ Convert files on your machine with zero network calls. Your documents never leav
 
 ---
 
-## Install
+## Install ✅
+
+**The package is published to PyPI, so `pip install mimick-transform` works!**
+
+### Option 1: Install from PyPI (Recommended — easiest)
 
 ```bash
-# From source (recommended for development)
-git clone https://github.com/yourusername/mimick-transform
-cd mimick-transform
-pip install -e .
+# From anywhere with internet
+pip install mimick-transform
+#or
+pip install mimick-transform==0.1.0
 
-# Or install released package (when published to PyPI)
+# Or with pipx (creates isolated environment)
 pipx install mimick-transform
-# or
+
+# Or with uv (tool install)
 uv tool install mimick-transform
 ```
 
-Requires **Python 3.10+**.
+### Option 2: Install from Source (If you want the latest development version)
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/TapuRoy007/Mimick-Transform
+cd mimick-transform
+
+# 2. Install in editable mode (development — changes reflected immediately)
+pip install -e .
+
+# 3. Test it works
+mimick formats
+```
 
 ### ⚠️ Important Dependency: LibreOffice
 
