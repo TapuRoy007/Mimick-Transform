@@ -1,6 +1,7 @@
 # mimick-transform
 
-**This Project is still under development and may not work at a time, it is under development.**
+**This Project is still under development and may not work at a time, Please check supported file type first.
+ After Installing run 'mimick formats' to check supported files.**
 
 Convert files on your machine with zero network calls. Your documents never leave your computer. Lightweight, Open-Source, Privacy-Friendly file converter
 
