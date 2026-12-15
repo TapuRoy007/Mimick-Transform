@@ -61,11 +61,11 @@ soffice --version
 
 ```bash
 # Convert image formats
-mimick "photo.jpg" "photo.png"
-mimick "image.heic" "image.jpg" --quality 85
+mimick convert "photo.jpg" "photo.png"
+mimick convert "image.heic" "image.jpg" --quality 85
 
 # Convert DOCX → PDF (requires LibreOffice)
-mimick "document.docx" "document.pdf"
+mimick convert "document.docx" "document.pdf"
 
 # List all supported conversions
 mimick formats
