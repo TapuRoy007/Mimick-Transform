@@ -2,7 +2,8 @@
 
 **This Project is still under development and may not work at a time, it is under development.⚠️ You need Python installed first: `pip` comes with Python, so if you just bought a new PC and haven't installed Python yet, `pip install mimick-transform` won't work. Download and install Python from [python.org](https://www.python.org/) first, then run the install command above.**
 
-Convert files on your machine with zero network calls. Your documents never leave your computer.
+
+Convert files on your machine with zero network calls. Your documents never leave your computer. Lightweight, Open-Source, Privacy-Friendly file converter
 
 ---
 
@@ -24,12 +25,12 @@ pipx install mimick-transform
 
 # Or with uv (tool install)
 uv tool install mimick-transform
-```
+
 
 
 ### Option 2: Install from Source (If you want the latest development version)
 
-```bash
+
 # 1. Clone the repository
 git clone https://github.com/TapuRoy007/Mimick-Transform
 cd mimick-transform
@@ -39,7 +40,7 @@ pip install -e .
 
 # 3. Test it works
 mimick formats
-```
+
 
 ---
 
@@ -126,9 +127,24 @@ Visit https://libreoffice.org/download/ and install LibreOffice for your operati
 
 **Verify installation:**
 
-```bash
 soffice --version
-```
+
+
+
+### HOW TO USE mimick-transform
+
+
+# Convert image formats
+mimick convert "photo.jpg" "photo.png"
+mimick convert "image.heic" "image.jpg" --quality 85
+
+# Convert DOCX → PDF (requires LibreOffice)
+mimick convert "document.docx" "document.pdf"
+
+# List all supported conversions
+mimick formats
+
+
 
 ---
 
@@ -136,9 +152,8 @@ soffice --version
 
 ### Convert a file
 
-```bash
 mimick "input.ext" "output.ext" [OPTIONS]
-```
+
 
 | Option | Short | Default | Description |
 |--------|-------|---------|-------------|
@@ -148,11 +163,9 @@ mimick "input.ext" "output.ext" [OPTIONS]
 | `--background` | `-b` | — | Flatten transparency onto hex color (e.g., `#FFFFFF`) |
 | `--keep-exif / --strip-exif` | | `True` | Preserve or strip EXIF metadata |
 
-### List supported formats
+### TO KNOW WHICH FILES ARE SUPPORTED 
 
-```bash
 mimick formats
-```
 
 Outputs a table of all registered `(source → target)` pairs.
 
@@ -180,26 +193,6 @@ Outputs a table of all registered `(source → target)` pairs.
 
 > **Note**: LibreOffice is an external ~1 GB installation. Image‑only conversions (above) have no external dependencies.
 
----
-
-## Project Structure
-
-```
-mimick-transform/
-├── pyproject.toml          # Package config, dependencies, entry point
-├── README.md               # This file
-├── src/
-│   └── mimick/
-│       ├── __init__.py     # Version info
-│       ├── cli.py          # Typer CLI entry point
-│       ├── core/
-│       │   ├── __init__.py # Public API exports
-│       │   └── pipeline.py # Conversion orchestration, validation, errors
-│       └── converters/
-│           ├── __init__.py # REGISTRY — extensibility heart (READ THIS)
-│           └── images.py   # Pillow-based image converter
-└── tests/                  # (Add your tests here)
-```
 
 ---
 
