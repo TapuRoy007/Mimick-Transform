@@ -18,7 +18,7 @@ pip install mimick-transform
 
 #or
 
-pip install mimick-transform==0.1.0
+pip install mimick-transform==0.1.1
 
 # Or with pipx (creates isolated environment)
 pipx install mimick-transform
