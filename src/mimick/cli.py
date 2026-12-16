@@ -4,16 +4,35 @@ CLI Entry Point — Typer App
 
 Usage:
     mimick "input.jpg" "output.png"
+    mimick convert "input.jpg" "output.png"
     mimick "photo.heic" "photo.jpg" --quality 85
     mimick formats
+    python -m mimick "input.jpg" "output.png"
 """
 
+import sys
 from pathlib import Path
 import typer
 from rich.console import Console
 from rich.table import Table
 
 from .core.pipeline import convert as run_convert, get_supported_formats, ConversionError
+
+# ---------------------------------------------------------------------------
+# Auto-route `mimick input.jpg output.jpg` → `mimick convert input.jpg output.jpg`
+# So users don't have to type the `convert` subcommand.
+# ---------------------------------------------------------------------------
+def _auto_insert_convert() -> None:
+    """If the user typed `mimick <file> <file>` without `convert`, inject it."""
+    if len(sys.argv) <= 1:
+        return
+    first_arg = sys.argv[1]
+    known = {"convert", "formats", "--help", "-h", "--version"}
+    if first_arg not in known and not first_arg.startswith("-"):
+        sys.argv.insert(1, "convert")
+
+
+_auto_insert_convert()
 
 app = typer.Typer(
     name="mimick",

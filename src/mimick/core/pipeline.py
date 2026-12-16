@@ -30,13 +30,17 @@ def convert(
     Main conversion entry point.
 
     Args:
-        input_path: Source file (must exist)
-        output_path: Destination file (parent dir must exist)
+        input_path: Source file (must exist). Relative or absolute paths both work.
+        output_path: Destination file (parent dir must exist). Relative or absolute paths both work.
         **options: Passed through to converter (quality, dpi, etc.)
 
     Raises:
         ConversionError: If conversion is unsupported or fails
     """
+    # --- Resolve to absolute paths so relative and absolute both work consistently ---
+    input_path = input_path.resolve()
+    output_path = output_path.resolve()
+
     # --- Validate input ---
     if not input_path.exists():
         raise ConversionError(f"Input file not found: {input_path}", source=input_path)

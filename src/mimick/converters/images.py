@@ -46,17 +46,19 @@ def _convert_image(input_path: Path, output_path: Path, **options) -> None:
     keep_exif = options.get("keep_exif", True)
 
     with Image.open(input_path) as img:
-        # Handle transparency: flatten onto background color if target doesn't support alpha
+        # Handle transparency: flatten onto background color if target doesn't support alpha.
+        # When no --background is given, default to white so RGBA→JPG etc. never crashes.
         target_ext = output_path.suffix.lower()
+        target_no_alpha = target_ext in (".jpg", ".jpeg", ".bmp", ".ico")
         needs_flatten = (
-            background is not None
-            and img.mode in ("RGBA", "LA", "P")
-            and target_ext in (".jpg", ".jpeg", ".bmp", ".ico")
+            img.mode in ("RGBA", "LA", "P")
+            and target_no_alpha
         )
 
         if needs_flatten:
             # Create background layer and composite
-            bg = Image.new("RGB", img.size, background)
+            bg_color = background if background else "#FFFFFF"
+            bg = Image.new("RGB", img.size, bg_color)
             if img.mode == "P":
                 img = img.convert("RGBA")
             bg.paste(img, mask=img.split()[-1] if img.mode in ("RGBA", "LA") else None)

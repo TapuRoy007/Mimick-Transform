@@ -1,6 +1,6 @@
 # mimick-transform
 
-**This Project is still under development and may not work at a time, it is under development.**
+**This Project is still under development and may not work at a time, it is under development.⚠️ You need Python installed first: `pip` comes with Python, so if you just bought a new PC and haven't installed Python yet, `pip install mimick-transform` won't work. Download and install Python from [python.org](https://www.python.org/) first, then run the install command above.**
 
 Convert files on your machine with zero network calls. Your documents never leave your computer.
 
@@ -26,6 +26,7 @@ pipx install mimick-transform
 uv tool install mimick-transform
 ```
 
+
 ### Option 2: Install from Source (If you want the latest development version)
 
 ```bash
@@ -39,6 +40,78 @@ pip install -e .
 # 3. Test it works
 mimick formats
 ```
+
+---
+
+## HOW TO USE mimick-transform
+
+### If `mimick` is NOT recognized (Python Scripts not on PATH)
+
+Windows sometimes can't find the `mimick` command because Python's `Scripts` folder isn't on your system PATH. Use one of these instead:
+
+```bash
+# Shortest option — usually works on Windows without PATH changes
+py -m mimick "photo.jpg" "photo.png"
+# Check which file types are supported
+py -m mimick formats 
+
+# Alternative commands
+
+python -m mimick "photo.jpg" "photo.png"
+# Check which file types are supported
+python -m mimick formats
+```
+
+### If `mimick` is recognized (most common after install)
+```bash
+# Convert image formats
+mimick "photo.jpg" "photo.png"
+mimick convert "image.heic" "image.jpg" --quality 85
+
+# Convert DOCX → PDF (requires LibreOffice)
+mimick convert "document.docx" "document.pdf"
+
+# List all supported conversions
+mimick formats
+```
+
+
+> 💡 **Tip:** `py -m mimick` is the most reliable on Windows. If neither works, add Python's `Scripts` folder to your PATH, or reinstall Python and check "Add Python to PATH" during setup.
+
+---
+
+### 🧪 Testing a Fresh Install (Important for Casual Users)
+
+If you already have `mimick-transform` installed, `pip install` will say "Requirement already satisfied" and you won't see real first-install bugs. To test from scratch:
+
+**Option A — Clean uninstall + reinstall:**
+```bash
+pip uninstall mimick-transform -y
+pip install mimick-transform==0.1.0
+mimick formats
+mimick "input.jpg" "output.png"
+```
+
+**Option B — Force reinstall (overwrite without uninstalling):**
+```bash
+pip install --force-reinstall mimick-transform==0.1.0
+mimick formats
+```
+
+**Option C — Clean virtual environment (most reliable, recommended):**
+```bash
+python -m venv mimick-test
+mimick-test\Scripts\activate        # Windows
+# source mimick-test/bin/activate   # Linux/macOS
+pip install mimick-transform==0.1.0
+mimick formats
+```
+
+**What to verify after a fresh install:**
+- `mimick --help` shows the `convert` and `formats` commands
+- `mimick formats` lists all supported conversions
+- `mimick "input.jpg" "output.png"` works without typing `convert`
+- `mimick` is found on your PATH (not "not recognized")
 
 ### ⚠️ Important Dependency: LibreOffice
 
@@ -55,20 +128,6 @@ Visit https://libreoffice.org/download/ and install LibreOffice for your operati
 
 ```bash
 soffice --version
-```
-
-### HOW TO USE mimick-transform
-
-```bash
-# Convert image formats
-mimick convert "photo.jpg" "photo.png"
-mimick convert "image.heic" "image.jpg" --quality 85
-
-# Convert DOCX → PDF (requires LibreOffice)
-mimick convert "document.docx" "document.pdf"
-
-# List all supported conversions
-mimick formats
 ```
 
 ---
