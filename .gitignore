@@ -31,3 +31,6 @@ Thumbs.db
 
 # Project specific
 *.log
+
+# PyInstaller outputs (built via scripts/build_exe.py)
+mimick-converter.exe.spec

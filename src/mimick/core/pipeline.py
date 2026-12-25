@@ -11,7 +11,7 @@ Responsibilities:
 
 from pathlib import Path
 from typing import Any
-from ..converters import get_converter, list_supported, ConverterFn
+from mimick.converters import get_converter, list_supported, ConverterFn
 
 class ConversionError(Exception):
     """Raised when conversion fails — wraps underlying error with context."""

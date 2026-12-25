@@ -13,7 +13,7 @@ Install LibreOffice from https://libreoffice.org/download/ for your operating sy
 from pathlib import Path
 import subprocess
 import shutil
-from . import register_conversion, ConverterFn
+from mimick.converters import register_conversion, ConverterFn
 
 # ---------------------------------------------------------------------------
 # SUPPORTED OFFICE EXTENSIONS

@@ -10,7 +10,7 @@ Quality/options are passed via **options dict from CLI.
 
 from pathlib import Path
 from PIL import Image
-from . import register_conversion, ConverterFn
+from mimick.converters import register_conversion, ConverterFn
 
 # ---------------------------------------------------------------------------
 # SUPPORTED IMAGE EXTENSIONS (Pillow native)

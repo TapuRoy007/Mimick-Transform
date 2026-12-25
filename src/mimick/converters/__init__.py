@@ -65,6 +65,6 @@ def list_supported() -> list[tuple[str, str]]:
 # ---------------------------------------------------------------------------
 # Add new converter modules here to activate them.
 # The @register_conversion decorators run on import.
-from . import images  # noqa: F401
-from . import office  # noqa: F401
+from mimick.converters import images  # noqa: F401
+from mimick.converters import office  # noqa: F401
 # from . import pdf   # noqa: F401  <-- uncomment when adding PDF support
